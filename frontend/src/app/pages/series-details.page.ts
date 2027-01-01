@@ -11,6 +11,7 @@ import { tmdbImage } from '../core/tmdb-image';
 import { CatalogApiService, SeasonDetails, SeriesDetails, SeriesEpisode, SeriesSeason } from '../core/catalog-api.service';
 import { LibraryApiService } from '../core/library-api.service';
 import { ReleaseOption, ReleasesApiService } from '../core/releases-api.service';
+import { ReleaseSummaryComponent } from '../core/release-summary.component';
 import { DownloadsApiService } from '../core/downloads-api.service';
 import { DesktopFileService } from '../core/desktop-file.service';
 import { isDesktopApp } from '../core/api-url';
@@ -18,7 +19,7 @@ import { isDesktopApp } from '../core/api-url';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-series-details-page',
-  imports: [RouterLink],
+  imports: [ReleaseSummaryComponent, RouterLink],
   styleUrl: './series-details.page.scss',
   template: `
     @if (!availability.ready('prowlarr') || !availability.ready('qbittorrent')) { <p class="page" role="status">{{ availability.state() === 'loading' ? 'Conferindo as integrações…' : availability.state() === 'error' ? 'Não foi possível conferir busca e downloads.' : 'Busca, motor ou pasta dos downloads precisam de configuração. O catálogo continua disponível.' }} <a routerLink="/setup">Configurar recursos</a></p> }
@@ -72,7 +73,7 @@ import { isDesktopApp } from '../core/api-url';
             @if (releaseState() === 'loading') { <div class="release-state"><i class="ph ph-spinner-gap"></i>Procurando opções para download.</div> }
             @else if (releaseState() === 'error') { <div class="release-state error">Não foi possível encontrar opções agora. Tente novamente.</div> }
             @else if (!releases().length) { <div class="release-state">Nenhuma opção encontrada para {{ selectedEpisode() ? 'este episódio' : 'esta temporada' }}.</div> }
-            @else { <div class="release-list">@for (release of releases(); track releaseKey(release)) { <article><div><strong>{{ release.title }}</strong><p>{{ release.indexer || 'Fonte' }} · {{ release.seeders ?? 0 }} pessoas compartilhando · {{ size(release.size) }}</p></div><div class="release-actions"><button class="btn btn-primary" type="button" [disabled]="!availability.ready('qbittorrent') || !acquisitionRef(release) || submittingRelease() === acquisitionRef(release)" (click)="enqueue(data, selectedSeason()!, selectedEpisode(), release)">@if (submittingRelease() === acquisitionRef(release)) { Preparando… } @else { Baixar }</button></div></article> }</div> }
+            @else { <div class="release-list">@for (release of releases(); track releaseKey(release)) { <article><app-release-summary [release]="release" [size]="size(release.size)" /><div class="release-actions"><button class="btn btn-primary" type="button" [disabled]="!availability.ready('qbittorrent') || !acquisitionRef(release) || submittingRelease() === acquisitionRef(release)" (click)="enqueue(data, selectedSeason()!, selectedEpisode(), release)">@if (submittingRelease() === acquisitionRef(release)) { Preparando… } @else { Baixar }</button></div></article> }</div> }
           </section>
         </div>
       }
